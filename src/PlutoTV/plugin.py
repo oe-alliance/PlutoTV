@@ -72,7 +72,7 @@ from os.path import exists, getsize, isdir, isfile, join
 from pickle import dump, load
 from re import sub
 from requests import get, Session
-from shutil import copy2
+from shutil import copy2, which
 from time import gmtime, localtime, sleep, strftime, strptime, time
 from traceback import format_exc
 from twisted.internet import defer, reactor, threads
@@ -108,7 +108,7 @@ from Screens.InfoBar import MoviePlayer
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Screens.Setup import Setup
-from Tools.Directories import SCOPE_CONFIG, SCOPE_GUISKIN, SCOPE_PLUGIN_ABSOLUTE, fileReadLine, fileReadLines, fileReadXML, fileWriteLine, fileWriteLines, resolveFilename
+from Tools.Directories import SCOPE_CONFIG, SCOPE_GUISKIN, SCOPE_PLUGIN_ABSOLUTE, fileReadLine, fileReadLines, fileReadXML, fileWriteLine, fileWriteLines, isPluginInstalled, resolveFilename
 from Tools.LoadPixmap import LoadPixmap
 from Tools.Notifications import AddNotificationWithCallback
 
@@ -286,6 +286,13 @@ else:
 	print("[PlutoTV] Error: No region data loaded!")
 choices.insert(0, ("AUTO", _("* Automatic *")))
 config.plugins.PlutoTV.region = ConfigSelection(default="AUTO", choices=choices)
+vodPlayers = {"4097"}
+if isPluginInstalled("ServiceApp"):
+	if which("gstplayer2") or which("gstplayer"):
+		vodPlayers.add("5001")
+	if which("exteplayer3"):
+		vodPlayers.add("5002")
+config.plugins.PlutoTV.vodService = ConfigSelection(default="4097", choices=[choice for choice in PLUTO_SERVICE_CHOICES if choice[0] in vodPlayers])
 config.plugins.PlutoTV.bouquetCount = ConfigNumber(default=0)
 config.plugins.PlutoTV.bouquetRegion = ConfigSubList()
 config.plugins.PlutoTV.bouquetService = ConfigSubList()
@@ -932,7 +939,8 @@ class PlutoTV(Screen):
 	def keySelect(self):
 		def playVOD(url, name, identifier):
 			url = plutoAuth.buildVodStreamURL(url, PLUTO_DATA[self.region][PLUTO_IP])
-			serviceReference = eServiceReference(f"4097:0:0:0:0:0:0:0:0:0:{url.replace(":", "%3A")}:{name.replace(":", "%3A")}")
+			serviceType = config.plugins.PlutoTV.vodService.value
+			serviceReference = eServiceReference(f"{serviceType}:0:0:0:0:0:0:0:0:0:{url.replace(":", "%3A")}:{name.replace(":", "%3A")}")
 			if "m3u8" in url.lower():
 				self.session.open(PlutoPlayer, serviceReference, identifier)
 

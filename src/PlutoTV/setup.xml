@@ -1,6 +1,7 @@
 <setupxml>
 	<setup key="PlutoTV" title="Pluto TV Settings" skin="PlutoTVSettings">
 		<item level="0" text="Video region" description="Select the region from which the Pluto TV services will be loaded.">config.plugins.PlutoTV.region</item>
+		<item level="0" text="VOD player" description="Select the player for movies and series. Live TV bouquet settings are unchanged.">config.plugins.PlutoTV.vodService</item>
 		<item level="0" text="Add to Main Menu" description="Select 'Yes' to add Pluto TV to the Main Menu.">config.plugins.PlutoTV.addToMainMenu</item>
 		<item level="0" text="Add to Extensions Menu" description="Select 'Yes' to add Pluto TV to the Extensions Menu.">config.plugins.PlutoTV.addToExtensionMenu</item>
 		<item level="0" text="Add update to Extensions Menu" description="Select 'Yes' to add the Pluto TV update function to the Extensions Menu.">config.plugins.PlutoTV.addUpdateToExtensionMenu</item>
