@@ -108,7 +108,7 @@ from Screens.InfoBar import MoviePlayer
 from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
 from Screens.Setup import Setup
-from Tools.Directories import SCOPE_CONFIG, SCOPE_GUISKIN, SCOPE_PLUGIN_ABSOLUTE, fileReadLine, fileReadLines, fileReadXML, fileWriteLine, fileWriteLines, resolveFilename
+from Tools.Directories import SCOPE_CONFIG, SCOPE_GUISKIN, SCOPE_PLUGIN_ABSOLUTE, fileReadLine, fileReadLines, fileReadXML, fileWriteLine, fileWriteLines, isPluginInstalled, resolveFilename
 from Tools.LoadPixmap import LoadPixmap
 from Tools.Notifications import AddNotificationWithCallback
 
@@ -286,15 +286,15 @@ else:
 	print("[PlutoTV] Error: No region data loaded!")
 choices.insert(0, ("AUTO", _("* Automatic *")))
 config.plugins.PlutoTV.region = ConfigSelection(default="AUTO", choices=choices)
-
-def isExecutable(path):
-	return isfile(path) and access(path, X_OK)
-
 vodPlayers = ["4097"]
-if isExecutable("/usr/bin/gstplayer") or isExecutable("/usr/bin/gstplayer2"):
-	vodPlayers.append("5001")
-if isExecutable("/usr/bin/exteplayer3"):
-	vodPlayers.append("5002")
+if isPluginInstalled("ServiceApp"):
+	def isExecutable(path):
+		return isfile(path) and access(path, X_OK)
+
+	if isExecutable("/usr/bin/gstplayer") or isExecutable("/usr/bin/gstplayer2"):
+		vodPlayers.append("5001")
+	if isExecutable("/usr/bin/exteplayer3"):
+		vodPlayers.append("5002")
 config.plugins.PlutoTV.vodService = ConfigSelection(default="4097", choices=[choice for choice in PLUTO_SERVICE_CHOICES if choice[0] in vodPlayers])
 config.plugins.PlutoTV.bouquetCount = ConfigNumber(default=0)
 config.plugins.PlutoTV.bouquetRegion = ConfigSubList()
